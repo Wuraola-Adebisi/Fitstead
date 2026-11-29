@@ -2,41 +2,45 @@
 
 **Train with structure. Progress with purpose.**
 
-Fitstead is a web-first fitness platform for people who want a clear, adaptable way to plan training, complete workouts, and understand their progress across home and gym environments.
+Fitstead is a global, web-first fitness workspace for planning training, building programmes, completing workouts, logging performance, and understanding progress across home and gym environments.
 
-## Product direction
+## Product scope
 
-Fitstead expands beyond one-off workout generation into an ongoing training workspace: personal training context, structured programmes, an exercise library, workout logging, progress history, and a contextual training assistant.
-
-## Repository status
-
-This is the independent Fitstead codebase. The original Repwise repository remains separate and unchanged. The current commit establishes the product shell, initial visual system, starter exercise catalogue, PWA manifest, product/architecture notes, and the first Supabase schema and seed migrations. The application is not yet a complete MVP: authentication, persisted user workflows, workout execution, programme generation and progress analytics remain on the roadmap.
+- Public marketing site with product-specific metadata and legal pages.
+- Supabase email/password authentication and session handling.
+- Editable fitness profile and onboarding baseline.
+- Exercise catalogue with search, location filters, and exercise detail views.
+- Workout builder, scheduling, execution, set logging, and workout history.
+- Four-week programme scaffolding and training schedule.
+- Progress summaries based on completed sessions.
+- Contextual deterministic mock training assistant (no live model calls).
+- Responsive layouts and PWA manifest.
 
 ## Stack
 
-- React 19, TypeScript, Vite
-- Tailwind CSS 4
-- React Router
-- Supabase Auth and PostgreSQL with row-level security
-- Zod for future boundary validation
-- Replaceable AI provider interface, initially deterministic mock behaviour
-- Vitest; end-to-end coverage to be added
+React 19, TypeScript, Vite, React Router, Tailwind CSS 4, Supabase Auth/PostgreSQL/RLS, Lucide icons, and Vitest.
 
-## Local development
+## Setup
 
-1. Install Node.js 20 or later.
+1. Use Node.js 20 or later.
 2. Run `npm install`.
 3. Copy `.env.example` to `.env.local`.
-4. Add your Supabase project URL and anon key after creating the project and applying the migrations.
-5. Run `npm run dev`.
+4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The legacy `VITE_SUPABASE_ANON_KEY` is also accepted.
+5. Apply every SQL migration in `supabase/migrations` in filename order.
+6. Enable email/password sign-in in Supabase Auth and configure the site's allowed redirect URLs.
+7. Run `npm run dev`.
 
-Apply SQL files in `supabase/migrations` in filename order using the Supabase CLI or SQL editor. Never put a service-role key in a browser environment variable.
+Never expose a Supabase service-role or secret key in browser environment variables.
 
-## Product principles
+## Stock photography
 
-- Home and gym training are first-class use cases.
-- The product is global, with metric and imperial unit support.
-- Planned exercises and actual performance are stored separately.
-- Historical workout records remain durable when plans change.
-- AI-generated recommendations must use the exercise catalogue and respect the user's stated constraints.
-- No live model API, payment processing, social network, or wearable integration is part of the initial MVP.
+The public site uses remote Pexels image assets. Pexels permits commercial website use under its license; do not imply that any depicted person endorses Fitstead. See https://www.pexels.com/license. If the product's permanent domain changes, update the canonical and Open Graph URLs in `index.html`.
+
+## Important implementation notes
+
+- The public marketing pages work without Supabase credentials. Account creation and the authenticated workspace require a configured Supabase project.
+- The repository includes migrations and client-side auth/data integration, but live database migration and end-to-end auth verification require a Fitstead Supabase project.
+- The training assistant is a deterministic mock provider, not a live AI integration.
+- Programme creation currently creates a four-week programme with a weekly day structure. Assigning generated workout templates to individual programme days remains a follow-on workflow.
+- Progress metrics are derived from saved workout records; there are no wearable integrations or external health-data imports.
+- The original Repwise repository remains independent and unchanged.
