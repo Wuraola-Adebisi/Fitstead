@@ -1,12 +1,18 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, Menu, X, Activity, CalendarDays, Dumbbell } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Menu, X, Activity } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 
-const heroImage = 'https://images.pexels.com/photos/3837757/pexels-photo-3837757.jpeg?auto=compress&cs=tinysrgb&w=1800'
-const trainingImage = 'https://images.pexels.com/photos/1552242/pexels-photo-1552242.jpeg?auto=compress&cs=tinysrgb&w=1100'
-const gymImage = 'https://images.pexels.com/photos/2261485/pexels-photo-2261485.jpeg?auto=compress&cs=tinysrgb&w=1100'
+const photo = (id: number, width: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`
+const heroImage = photo(3837757, 1400)
+const trainingImage = photo(1552242, 1100)
+const gymImage = photo(2261485, 1100)
+const homeImage = photo(2294361, 600)
+
+const weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const activeDays = [0, 2, 4]
+const weeklyBars = [30, 55, 40, 70, 60, 85, 65, 100]
 
 export function PublicSite({ page = 'home' }: { page?: 'home' | 'about' | 'features' }) {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -19,27 +25,94 @@ export function PublicSite({ page = 'home' }: { page?: 'home' | 'about' | 'featu
       <nav className={menuOpen ? 'site-nav is-open' : 'site-nav'}>
         <Link to="/features">Features</Link><Link to="/about">Our approach</Link><a href="/#how-it-works">How it works</a>
         <Link className="nav-login" to={user ? '/app' : '/sign-in'}>{user ? 'Open workspace' : 'Sign in'}</Link>
-        <Link className="button button-dark nav-cta" to={user ? '/app' : '/sign-up'}>{user ? 'Go to Fitstead' : 'Get started'} <ArrowRight size={15}/></Link>
+        <Link className="button button-dark nav-cta" to={user ? '/app' : '/sign-up'}>{user ? 'Go to Fitstead' : 'Get started'} <ArrowRight className="arrow-chip"/></Link>
       </nav>
     </header>
     {isHome ? <main>
-      <section className="hero-section">
-        <div className="hero-copy"><span className="eyebrow"><span className="eyebrow-dot"/> TRAIN WITH INTENTION</span><h1>Make your training <em>mean something.</em></h1><p>Build a routine that fits your life. Follow a plan, log the work, and see how far consistency can take you.</p><div className="hero-actions"><Link className="button button-lime" to="/sign-up">Build your training space <ArrowRight size={16}/></Link><a className="text-link" href="#how-it-works">See how it works <ArrowRight size={15}/></a></div><div className="hero-proof"><div className="proof-icons"><span>F</span><span>+</span><span>↗</span></div><p>For home workouts, gym sessions, and everything in between.</p></div></div>
-        <div className="hero-visual"><img src={heroImage} alt="Athlete training with free weights in a bright gym" /><div className="image-note"><span className="note-icon"><Activity size={16}/></span><div><b>Progress has a process.</b><small>Plan · Train · Reflect · Repeat</small></div></div><div className="vertical-label">A MORE THOUGHTFUL WAY TO TRAIN</div></div>
+      <section className="hero">
+        <div className="hero-card">
+          <div className="hero-copy">
+            <span className="eyebrow"><span className="eyebrow-dot"/>Train with intention</span>
+            <h1>Make your training <em>mean something.</em></h1>
+            <p>Build a routine that fits your life. Follow a plan, log the work, and see how far consistency can take you.</p>
+            <div className="hero-actions">
+              <Link className="button button-dark" to="/sign-up">Build your training space <ArrowRight className="arrow-chip"/></Link>
+              <a className="text-link" href="#how-it-works">See how it works</a>
+            </div>
+            <div className="chip-row"><span className="chip">Home and gym</span><span className="chip">Four-week programmes</span><span className="chip">kg or lb</span></div>
+          </div>
+          <div className="hero-visual">
+            <svg className="hero-waves" viewBox="0 0 420 300" aria-hidden="true"><path d="M0 70 C70 20 130 110 210 66 S350 20 420 76"/><path d="M0 104 C70 54 130 144 210 100 S350 54 420 110"/><path d="M0 138 C70 88 130 178 210 134 S350 88 420 144"/></svg>
+            <div className="hero-arch"><img src={heroImage} alt="Athlete training with free weights in a bright gym"/></div>
+            <img className="bubble b1" src={photo(1552242, 300)} alt="" />
+            <img className="bubble b2" src={photo(2261485, 300)} alt="" />
+            <img className="bubble b3" src={homeImage} alt="" />
+            <div className="session-card"><b>Week 2, upper body</b><small>6 of 8 sets logged</small><div className="progress-track"><span/></div></div>
+          </div>
+        </div>
       </section>
-      <section className="intro-strip"><span>YOUR TRAINING, IN ONE PLACE</span><p>Less guesswork. More direction. A training system you can actually keep up with.</p><span>01 — 04</span></section>
-      <section className="feature-section" id="how-it-works"><div className="section-heading"><span className="eyebrow">A SYSTEM THAT GROWS WITH YOU</span><h2>Training is more than the session.</h2><p>Fitstead brings the pieces together, so each workout has a place in a bigger picture.</p></div><div className="feature-grid">
-        <article className="feature-card feature-photo"><img src={trainingImage} alt="Athlete performing a strength training exercise"/><div className="photo-overlay"><span>01 / BUILD YOUR ROUTINE</span><h3>Start with a plan that makes sense.</h3></div></article>
-        <article className="feature-card feature-copy"><CalendarDays/><span>02 / STAY ON TRACK</span><h3>Give your week some structure.</h3><p>Build training programmes around your goals, available equipment, schedule, and experience.</p><Link to="/features">Explore planning <ArrowRight size={14}/></Link></article>
-        <article className="feature-card feature-copy"><Dumbbell/><span>03 / DO THE WORK</span><h3>Make every session count.</h3><p>Follow your workout, record sets and reps, and keep a reliable history of what you actually did.</p><Link to="/features">Explore workout logging <ArrowRight size={14}/></Link></article>
-        <article className="feature-card feature-photo"><img src={gymImage} alt="Athlete preparing for a strength training session"/><div className="photo-overlay"><span>04 / SEE YOUR PROGRESS</span><h3>Notice the work adding up.</h3></div></article>
-      </div></section>
-      <section className="statement-section"><div><span className="eyebrow">YOUR GOALS. YOUR PACE.</span><h2>Built for the way real people train.</h2><p>Whether you have a full gym, a few dumbbells, or just enough room to move, your training should work with what you have.</p><Link className="button button-dark" to="/sign-up">Find your rhythm <ArrowRight size={16}/></Link></div><div className="statement-list"><p><Check/> Home and gym training</p><p><Check/> Flexible weekly schedules</p><p><Check/> Personal workout history</p><p><Check/> Metric and imperial units</p><p><Check/> Contextual training guidance</p></div></section>
-      <section className="closing-cta"><span className="eyebrow">THE NEXT SESSION IS YOURS</span><h2>Train with structure.<br/><em>Progress with purpose.</em></h2><Link className="button button-lime" to="/sign-up">Create your free account <ArrowRight size={16}/></Link></section>
+
+      <section className="bento-section">
+        <div className="section-heading"><span className="eyebrow">What is inside</span><h2>Training is more than the session.</h2><p>Fitstead brings the pieces together, so each workout has a place in a bigger picture.</p></div>
+        <div className="bento">
+          <article className="bento-card bento-photo bento-a">
+            <img src={trainingImage} alt="Athlete performing a strength training exercise"/>
+            <span className="tag">Routine</span>
+            <div className="bento-foot"><h3>Start with a plan that makes sense.</h3><Link className="round-link" to="/features" aria-label="Explore planning"><ArrowUpRight size={20}/></Link></div>
+          </article>
+          <article className="bento-card bento-lime bento-b">
+            <span className="tag">Weekly plan</span>
+            <h3>Give your week some structure.</h3>
+            <p>Build programmes around your goals, equipment, schedule and experience.</p>
+            <div className="week-strip" aria-hidden="true">{weekDays.map((d, i) => <span key={i} className={activeDays.includes(i) ? 'on' : ''}>{d}</span>)}</div>
+          </article>
+          <article className="bento-card bento-pine bento-c">
+            <span className="tag">Session log</span>
+            <h3>Make every session count.</h3>
+            <p>Record sets and reps and keep a reliable history of what you did.</p>
+            <div className="log-demo" aria-hidden="true">
+              <div><span>Goblet squat, set 1</span><span>10 reps</span><i><Check size={13}/></i></div>
+              <div><span>Goblet squat, set 2</span><span>10 reps</span><i><Check size={13}/></i></div>
+              <div><span>Goblet squat, set 3</span><span>10 reps</span><i className="todo"/></div>
+            </div>
+          </article>
+          <article className="bento-card bento-photo bento-d">
+            <img src={gymImage} alt="Athlete preparing for a strength training session"/>
+            <span className="tag">Progress</span>
+            <div>
+              <h3>Notice the work adding up.</h3>
+              <div className="bento-foot" style={{ marginTop: 20 }}>
+                <div style={{ flex: 1 }}><p className="mini-caption">Sessions per week</p><div className="mini-bars" aria-hidden="true">{weeklyBars.map((h, i) => <span key={i} style={{ height: h + '%' }}/>)}</div></div>
+                <Link className="round-link" to="/features" aria-label="Explore progress"><ArrowUpRight size={20}/></Link>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section className="steps-section" id="how-it-works">
+        <div className="steps-intro">
+          <span className="eyebrow">How it works</span>
+          <h2>Built for the way real people train.</h2>
+          <p>Whether you have a full gym, a few dumbbells, or just enough room to move, your training should work with what you have.</p>
+          <div className="chip-row"><span className="chip">Home and gym training</span><span className="chip">Flexible weekly schedules</span><span className="chip">Personal workout history</span><span className="chip">Metric and imperial units</span><span className="chip">Training assistant</span></div>
+          <Link className="button button-dark" to="/sign-up">Find your rhythm <ArrowRight className="arrow-chip"/></Link>
+        </div>
+        <ol className="steps-list">
+          <li><span className="step-num">1</span><div><h3>Set your baseline</h3><p>Add your goal, experience, equipment, training days and session length.</p></div></li>
+          <li><span className="step-num">2</span><div><h3>Build a four-week programme</h3><p>Each training day comes with exercises and set and rep targets you can schedule as workouts.</p></div></li>
+          <li><span className="step-num">3</span><div><h3>Log every session</h3><p>Record reps and weight for each set, then complete the workout to save it to your history.</p></div></li>
+          <li><span className="step-num">4</span><div><h3>Review your progress</h3><p>Weekly consistency and training volume update from the sessions you complete.</p></div></li>
+        </ol>
+      </section>
+
+      <section className="closing">
+        <div className="closing-cta"><span className="eyebrow">The next session is yours</span><h2>Train with structure.<br/><em>Progress with purpose.</em></h2><Link className="button button-lime" to="/sign-up">Create your free account <ArrowRight className="arrow-chip"/></Link></div>
+      </section>
     </main> : <main className="subpage">
-      <section className="subpage-hero"><span className="eyebrow">{page === 'about' ? 'WHY FITSTEAD EXISTS' : 'THE FITSTEAD TOOLKIT'}</span><h1>{page === 'about' ? <>A better relationship<br/><em>with your training.</em></> : <>The tools behind<br/><em>consistent progress.</em></>}</h1><p>{page === 'about' ? 'Fitness is personal. Your training system should be practical, flexible, and built around the life you actually live.' : 'One connected workspace for planning sessions, following programmes, tracking performance, and learning from your training history.'}</p><Link className="button button-dark" to="/sign-up">Get started <ArrowRight size={16}/></Link></section>
+      <section className="subpage-hero"><span className="eyebrow">{page === 'about' ? 'Why Fitstead exists' : 'The Fitstead toolkit'}</span><h1>{page === 'about' ? <>A better relationship<br/><em>with your training.</em></> : <>The tools behind<br/><em>consistent progress.</em></>}</h1><p>{page === 'about' ? 'Fitness is personal. Your training system should be practical, flexible, and built around the life you actually live.' : 'One connected workspace for planning sessions, following programmes, tracking performance, and learning from your training history.'}</p><Link className="button button-dark" to="/sign-up">Get started <ArrowRight className="arrow-chip"/></Link></section>
       <section className="subpage-image"><img src={page === 'about' ? gymImage : trainingImage} alt="Strength training in a gym"/></section>
-      <section className="subpage-details"><div><span className="eyebrow">THE PRINCIPLE</span><h2>{page === 'about' ? 'Consistency over complexity.' : 'Everything connects.'}</h2></div><div><p>Fitstead is designed around the complete training cycle: understand your starting point, set a realistic direction, do the sessions, record what happened, and use that information to make the next decision.</p><p>It is a training tool, not a substitute for qualified medical or coaching advice. You stay in control of your goals, schedule, and decisions.</p></div></section>
+      <section className="subpage-details"><div><span className="eyebrow">The principle</span><h2>{page === 'about' ? 'Consistency over complexity.' : 'Everything connects.'}</h2></div><div><p>Fitstead is designed around the complete training cycle: understand your starting point, set a realistic direction, do the sessions, record what happened, and use that information to make the next decision.</p><p>It is a training tool, not a substitute for qualified medical or coaching advice. You stay in control of your goals, schedule, and decisions.</p></div></section>
     </main>}
     <SiteFooter/>
   </div>
@@ -68,7 +141,7 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' | 'reset' }) {
     finally { setBusy(false) }
   }
   if (user && mode !== 'reset') return <div className="auth-page"><div className="auth-card"><h1>You are already signed in.</h1><Link className="button button-dark" to="/app">Open Fitstead</Link></div></div>
-  return <div className="auth-page"><Link className="wordmark" to="/"><span className="brand-mark"><Activity size={17}/></span>fitstead<span>.</span></Link><div className="auth-card"><span className="eyebrow">YOUR TRAINING SPACE</span><h1>{title}</h1><p>{mode === 'signin' ? 'Sign in to pick up where you left off.' : mode === 'signup' ? 'Create an account to build a routine around your life.' : recoveryMode ? 'Choose a new password for your Fitstead account.' : 'Enter your email and we will send a reset link.'}</p>
+  return <div className="auth-page"><Link className="wordmark" to="/"><span className="brand-mark"><Activity size={17}/></span>fitstead<span>.</span></Link><div className="auth-card"><span className="eyebrow">Your training space</span><h1>{title}</h1><p>{mode === 'signin' ? 'Sign in to pick up where you left off.' : mode === 'signup' ? 'Create an account to build a routine around your life.' : recoveryMode ? 'Choose a new password for your Fitstead account.' : 'Enter your email and we will send a reset link.'}</p>
     {!configured && <div className="notice">Authentication is not connected yet. Add the Supabase project URL and publishable key to enable accounts.</div>}
     <form onSubmit={submit}>{mode === 'signup' && <label>Your name<input value={name} onChange={e=>setName(e.target.value)} required autoComplete="name"/></label>}{!(mode === 'reset' && recoveryMode) && <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email"/></label>}{mode !== 'reset' && <label>Password<input type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}/><small>Use at least 8 characters.</small></label>}{mode === 'reset' && recoveryMode && <label>New password<input type="password" minLength={8} value={newPassword} onChange={e=>setNewPassword(e.target.value)} required autoComplete="new-password"/><small>Use at least 8 characters.</small></label>}{error && <div className="form-error">{error}</div>}{message && <div className="form-success">{message}</div>}<button className="button button-dark full-width" disabled={busy || !configured}>{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : recoveryMode ? 'Update password' : 'Send reset link'} <ArrowRight size={15}/></button></form>
     {mode === 'signin' ? <p className="auth-switch"><Link to="/reset-password">Forgot password?</Link> · New to Fitstead? <Link to="/sign-up">Create an account</Link></p> : mode === 'signup' ? <p className="auth-switch">Already have an account? <Link to="/sign-in">Sign in</Link></p> : <p className="auth-switch"><Link to="/sign-in">Back to sign in</Link></p>}
@@ -81,7 +154,7 @@ export function LegalPage({ page }: { page: 'terms' | 'privacy' | 'medical' }) {
     privacy: { title: 'Privacy Policy', updated: 'November 29, 2026', intro: 'This policy explains what information Fitstead processes, why it is used, and the choices available to you.', sections: [['1. Information we collect','Account information such as email address and display name; fitness preferences such as goals, experience, equipment, schedule and unit settings; and training data such as plans, workouts, sets, notes and progress history.'],['2. How we use information','We use information to provide account access, personalise training workflows, save plans and workout records, calculate progress summaries, respond to support requests, maintain security, and improve reliability.'],['3. Where information is processed','Fitstead uses Supabase for authentication and database services. Data is processed by infrastructure providers needed to operate the product. Provider terms and security practices also apply.'],['4. AI assistant','The initial training assistant uses a deterministic mock provider. It does not send your data to a live AI model. If a live provider is introduced later, this policy will be updated before that processing begins.'],['5. Sharing','We do not sell personal information. Information may be processed by infrastructure providers, disclosed where required by law, or used to protect the service and its users.'],['6. Retention and deletion','We retain account and training records while needed to provide the service. You may request account or data deletion through the published contact channel. Some records may remain where retention is legally required or necessary for security.'],['7. Security','We use access controls and database row-level security to limit access to account data. No online service can guarantee absolute security. Keep your credentials private and use a unique password.'],['8. Your choices','You can review and edit your fitness profile and training records in the app. You may stop using the service or request deletion. Depending on your location, additional privacy rights may apply.'],['9. Children','Fitstead is not designed for children under 16. Do not create an account if you are below the minimum age applicable in your location.'],['10. Changes and contact','We may update this policy as the product changes. The latest version and effective date will appear here. Contact the Fitstead team through the website for privacy requests.']] },
     medical: { title: 'Fitness and Medical Disclaimer', updated: 'November 29, 2026', intro: 'Fitstead is a fitness organisation and tracking tool. It is not a healthcare service.', sections: [['Not medical advice','Information in Fitstead, including exercise descriptions, plans, progress summaries, and assistant responses, is for general informational purposes. It is not medical advice, diagnosis, or treatment.'],['Know your limits','Consult a qualified healthcare professional before beginning a new exercise programme, particularly if you have an injury, medical condition, are pregnant, or have concerns about your ability to exercise safely.'],['Stop when necessary','Stop exercising if you experience pain, dizziness, faintness, unusual shortness of breath, chest discomfort, or other concerning symptoms. Seek appropriate medical attention.'],['Use your judgement','Exercise instructions and suggested loads may not suit your body, experience, equipment, or environment. Check equipment, use safe technique, and seek qualified coaching when needed.'],['No guarantees','Fitstead does not guarantee specific fitness, strength, body composition, or health outcomes. Results vary between individuals.']] },
   }[page]
-  return <div className="legal-page"><header className="site-header"><Link className="wordmark" to="/"><span className="brand-mark"><Activity size={17}/></span>fitstead<span>.</span></Link><Link className="button button-dark" to="/sign-up">Get started</Link></header><article className="legal-content"><span className="eyebrow">FITSTEAD / LEGAL</span><h1>{content.title}</h1><p className="legal-updated">Last updated: {content.updated}</p><p className="legal-intro">{content.intro}</p>{content.sections.map(([heading, body])=><section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}</article><SiteFooter/></div>
+  return <div className="legal-page"><header className="site-header"><Link className="wordmark" to="/"><span className="brand-mark"><Activity size={17}/></span>fitstead<span>.</span></Link><Link className="button button-dark" to="/sign-up">Get started</Link></header><article className="legal-content"><span className="eyebrow">Fitstead legal</span><h1>{content.title}</h1><p className="legal-updated">Last updated: {content.updated}</p><p className="legal-intro">{content.intro}</p>{content.sections.map(([heading, body])=><section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}</article><SiteFooter/></div>
 }
 
 function SiteFooter(){return <footer className="site-footer"><Link className="wordmark" to="/"><span className="brand-mark"><Activity size={16}/></span>fitstead<span>.</span></Link><p>Train with structure. Progress with purpose.</p><div><Link to="/about">About</Link><Link to="/features">Features</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><Link to="/medical">Fitness disclaimer</Link></div><small>© {new Date().getFullYear()} Fitstead. Built for the long game.</small></footer>}
