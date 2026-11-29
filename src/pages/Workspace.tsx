@@ -79,7 +79,7 @@ export function Workspace() {
     setNotice('Your fitness profile has been saved.')
     setShowOnboarding(false)
   }
-  async function createWorkout(e:React.FormEvent) {
+  async function createWorkout(e:FormEvent) {
     e.preventDefault(); if(!supabase||!user||selectedIds.length===0)return
     setError(''); setNotice('')
     const {data,error:insertError}=await supabase.from('workouts').insert({user_id:user.id,title:workoutTitle,status:'planned',planned_date:plannedDate}).select().single()
@@ -89,7 +89,7 @@ export function Workspace() {
     if(exerciseError){await supabase.from('workouts').delete().eq('id',data.id);setError(exerciseError.message);return}
     setBuilder(false);setSelectedIds([]);setNotice('Workout added to your schedule.');await refresh()
   }
-  async function createProgramme(e:React.FormEvent) {
+  async function createProgramme(e:FormEvent) {
     e.preventDefault();if(!supabase||!user)return
     const {data,error:planError}=await supabase.from('training_plans').insert({user_id:user.id,title:programmeTitle,goal:profile.goal,duration_weeks:4,status:'active',starts_on:new Date().toISOString().slice(0,10)}).select().single()
     if(planError||!data){setError(planError?.message??'Could not create programme');return}
@@ -125,7 +125,7 @@ export function Workspace() {
     setActiveWorkout(null);setNotice('Workout completed. Your performance has been saved.');await refresh()
   }
   async function removeWorkout(id:string){if(!supabase)return;const {error:e}=await supabase.from('workouts').delete().eq('id',id);if(e)setError(e.message);else await refresh()}
-  function askCoach(e:React.FormEvent){e.preventDefault();setCoachAnswer(mockTrainingAssistant({question:coachInput,profile,completedSessions:completed.length,scheduledSessions:workouts.filter(w=>w.status==='planned').length}))}
+  function askCoach(e:FormEvent){e.preventDefault();setCoachAnswer(mockTrainingAssistant({question:coachInput,profile,completedSessions:completed.length,scheduledSessions:workouts.filter(w=>w.status==='planned').length}))}
   const title=nav.find(x=>x[0]===tab)?.[1]??'Overview'
   return <div className="app-shell"><aside className={mobileNav ? "app-sidebar mobile-open" : "app-sidebar"}><Link to="/" className="wordmark"><span className="brand-mark"><Activity size={16}/></span>fitstead<span>.</span></Link><p className="sidebar-caption">YOUR TRAINING SPACE</p><nav>{nav.map(([id,label])=><button key={id} className={tab===id?'app-nav active':'app-nav'} onClick={()=>{setTab(id);setActiveWorkout(null);setMobileNav(false)}}>{id==='overview'?<BarChart3/>:id==='training'?<CalendarDays/>:id==='workouts'?<Dumbbell/>:id==='exercises'?<Search/>:id==='progress'?<Activity/>:id==='coach'?<Sparkles/>:<Settings/>}{label}</button>)}</nav><div className="sidebar-user"><div className="user-avatar">{(profile.display_name||user?.email||'F').slice(0,1).toUpperCase()}</div><div><b>{profile.display_name||'Your account'}</b><small>{user?.email}</small></div><button aria-label="Sign out" onClick={async()=>{await signOut();navigate('/')}}><LogOut size={16}/></button></div></aside>
     <main className="app-main"><header className="app-topbar"><button className="mobile-app-menu" onClick={()=>setMobileNav(!mobileNav)}>Menu</button><div><span>FITSTEAD /</span> {title.toUpperCase()}</div><button onClick={async()=>{await signOut();navigate('/')}}>Sign out <LogOut size={15}/></button></header><div className="workspace-content">{showOnboarding && <div className="onboarding-banner"><b>Let’s set your baseline.</b><span>Tell Fitstead what you’re working towards and how you prefer to train. Save your profile to finish onboarding.</span></div>}

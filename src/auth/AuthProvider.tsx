@@ -12,6 +12,7 @@ type AuthContextValue = {
   signUp: (email: string, password: string, displayName: string) => Promise<void>
   signOut: () => Promise<void>
   resetPassword: (email: string) => Promise<void>
+  updatePassword: (password: string) => Promise<void>
 }
 const AuthContext = createContext<AuthContextValue | null>(null)
 
@@ -58,6 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async resetPassword(email) {
       if (!supabase) throw new Error('Authentication is not configured yet.')
       const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/reset-password' })
+      if (error) throw error
+    },
+    async updatePassword(password) {
+      if (!supabase) throw new Error('Authentication is not configured yet.')
+      const { error } = await supabase.auth.updateUser({ password })
       if (error) throw error
     },
   }), [session, loading])

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, Menu, X, Activity, CalendarDays, ChartNoAxesCombined, Dumbbell, Sparkles, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Check, Menu, X, Activity, Dumbbell } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 
 const heroImage = 'https://images.pexels.com/photos/3837757/pexels-photo-3837757.jpeg?auto=compress&cs=tinysrgb&w=1800'
