@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Check, Menu, X, Activity } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Menu, X, Activity, CalendarDays } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 
 const photo = (id: number, width: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`
