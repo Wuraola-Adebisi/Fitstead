@@ -136,8 +136,8 @@ export function Workspace() {
     const {data:items,error:itemError}=await supabase.from('workout_exercises').select('id,exercise_name_snapshot,prescribed_sets').eq('workout_id',workout.id).order('position')
     if(itemError){setError(itemError.message);return}
     const itemIds=(items??[]).map(item=>item.id)
-    const {data:savedSets,error:setError}=itemIds.length?await supabase.from('exercise_sets').select('workout_exercise_id,set_number,reps,weight_kg,completed').in('workout_exercise_id',itemIds):{data:[],error:null}
-    if(setError){setError(setError.message);return}
+    const {data:savedSets,error:savedSetError}=itemIds.length?await supabase.from('exercise_sets').select('workout_exercise_id,set_number,reps,weight_kg,completed').in('workout_exercise_id',itemIds):{data:[],error:null}
+    if(savedSetError){setError(savedSetError.message);return}
     const savedByKey=new Map((savedSets??[]).map(row=>[row.workout_exercise_id+'-'+row.set_number,row]))
     const initial:Record<string,{reps:string;weight:string;done:boolean}>={}
     const names:Record<string,string>={}
