@@ -1,65 +1,38 @@
-import { useEffect, useState } from 'react'
-import { Activity, BarChart3, Clock3, Dumbbell } from 'lucide-react'
-import { supabase } from '../lib/supabase'
-import { buildWeeklyActivity, summarizePerformance } from '../lib/progress'
-import type { CompletedWorkout, SetPerformance } from '../lib/progress'
+export type CompletedWorkout = { completed_at?: string | null; status: string }
+export type SetPerformance = { reps: number | null; weight_kg: number | null; completed: boolean }
+export type WeeklyActivity = { key: string; label: string; sessions: number }
 
-type Props = { userId: string; workouts: CompletedWorkout[] }
-type PerformanceRow = SetPerformance
-
-export function ProgressInsights({ userId, workouts }: Props) {
-  const [sets, setSets] = useState<PerformanceRow[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    let active = true
-    async function loadPerformance() {
-      if (!supabase) { setLoading(false); return }
-      setLoading(true)
-      const { data, error: queryError } = await supabase
-        .from('exercise_sets')
-        .select('reps,weight_kg,completed,workout_exercises!inner(workout_id,workouts!inner(user_id,status))')
-        .eq('workout_exercises.workouts.user_id', userId)
-        .eq('workout_exercises.workouts.status', 'completed')
-      if (!active) return
-      if (queryError) setError('Performance details could not be loaded. Your session history is still available.')
-      setSets((data ?? []) as PerformanceRow[])
-      setLoading(false)
-    }
-    void loadPerformance()
-    return () => { active = false }
-  }, [userId, workouts.length])
-
-  const weekly = buildWeeklyActivity(workouts)
-  const performance = summarizePerformance(sets)
-  const maxSessions = Math.max(1, ...weekly.map((week) => week.sessions))
-  const activeWeeks = weekly.filter((week) => week.sessions > 0).length
-  const completedSessions = workouts.filter((workout) => workout.status === 'completed').length
-  const averageWeekly = (weekly.reduce((sum, week) => sum + week.sessions, 0) / weekly.length).toFixed(1)
-
-  return <>
-    <div className="metric-grid">
-      <Metric label="Completed sessions" value={String(completedSessions)} note="All-time total" icon={<Activity size={16}/>}/>
-      <Metric label="Completed sets" value={loading ? '…' : String(performance.completedSets)} note="Across logged workouts" icon={<Dumbbell size={16}/>}/>
-      <Metric label="Training volume" value={loading ? '…' : performance.volumeKg.toLocaleString() + ' kg'} note="Reps × recorded load" icon={<BarChart3 size={16}/>}/>
-      <Metric label="Average per week" value={averageWeekly} note={activeWeeks + ' active weeks in this view'} icon={<Clock3 size={16}/>}/>
-    </div>
-    <section className="workspace-panel analytics-panel">
-      <div className="panel-title"><div><span className="eyebrow">CONSISTENCY</span><h2>Sessions over the last eight weeks</h2></div><span className="analytics-total">{weekly.reduce((sum, week) => sum + week.sessions, 0)} sessions</span></div>
-      <div className="weekly-chart" role="img" aria-label={weekly.map((week) => week.label + ': ' + week.sessions + ' sessions').join(', ')}>
-        {weekly.map((week) => <div className="weekly-column" key={week.key}><div className="weekly-track"><span style={{ height: (week.sessions / maxSessions * 100) + '%' }} /></div><b>{week.sessions}</b><small>{week.label}</small></div>)}
-      </div>
-      <p className="analytics-footnote">A completed session is counted in the week it was finished. Planned workouts are not included.</p>
-      {error && <p className="analytics-error" role="status">{error}</p>}
-    </section>
-    <section className="workspace-panel">
-      <span className="eyebrow">TRAINING HISTORY</span><h2>Recent completed sessions</h2>
-      {completedSessions ? workouts.filter((workout) => workout.status === 'completed').slice(0, 12).map((workout, index) => <div className="workout-row" key={(workout as {id?:string}).id ?? index}><div><b>{(workout as {title?:string}).title ?? 'Workout'}</b><small>{workout.completed_at ? new Date(workout.completed_at).toLocaleDateString() : 'Completion date unavailable'}</small></div><span className="status-pill completed">completed</span></div>) : <div className="empty-message"><Activity size={20}/><p>Complete and log workouts to build your training history. Your weekly consistency and performance totals will update as you go.</p></div>}
-    </section>
-  </>
+function startOfWeek(date: Date): Date {
+  const start = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  const day = (start.getDay() + 6) % 7
+  start.setDate(start.getDate() - day)
+  start.setHours(0, 0, 0, 0)
+  return start
 }
 
-function Metric({ label, value, note, icon }: { label: string; value: string; note: string; icon: React.ReactNode }) {
-  return <div className="metric-card"><div className="metric-label">{icon}<span>{label}</span></div><b>{value}</b><small>{note}</small></div>
+export function buildWeeklyActivity(workouts: CompletedWorkout[], now = new Date(), weekCount = 8): WeeklyActivity[] {
+  const currentWeek = startOfWeek(now)
+  return Array.from({ length: weekCount }, (_, index) => {
+    const week = new Date(currentWeek)
+    week.setDate(week.getDate() - (weekCount - index - 1) * 7)
+    const nextWeek = new Date(week)
+    nextWeek.setDate(nextWeek.getDate() + 7)
+    const sessions = workouts.filter((workout) => {
+      if (workout.status !== 'completed' || !workout.completed_at) return false
+      const completedAt = new Date(workout.completed_at)
+      return completedAt >= week && completedAt < nextWeek
+    }).length
+    return {
+      key: [week.getFullYear(), String(week.getMonth() + 1).padStart(2, '0'), String(week.getDate()).padStart(2, '0')].join('-'),
+      label: week.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+      sessions,
+    }
+  })
+}
+
+export function summarizePerformance(sets: SetPerformance[]) {
+  const completedSets = sets.filter((set) => set.completed)
+  const totalReps = completedSets.reduce((sum, set) => sum + (Number(set.reps) || 0), 0)
+  const volumeKg = completedSets.reduce((sum, set) => sum + (Number(set.reps) || 0) * (Number(set.weight_kg) || 0), 0)
+  return { completedSets: completedSets.length, totalReps, volumeKg: Math.round(volumeKg) }
 }
