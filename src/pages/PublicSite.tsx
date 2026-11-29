@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, Menu, X, Activity, Dumbbell } from 'lucide-react'
@@ -46,27 +46,31 @@ export function PublicSite({ page = 'home' }: { page?: 'home' | 'about' | 'featu
 }
 
 export function AuthPage({ mode }: { mode: 'signin' | 'signup' | 'reset' }) {
-  const { signIn, signUp, resetPassword, configured, user } = useAuth()
+  const { signIn, signUp, resetPassword, updatePassword, configured, user } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [recoveryMode, setRecoveryMode] = useState(mode === 'reset' && window.location.hash.includes('type=recovery'))
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  const title = mode === 'signin' ? 'Welcome back.' : mode === 'signup' ? 'Make room for progress.' : 'Reset your password.'
+  useEffect(() => { if (mode === 'reset' && window.location.hash.includes('type=recovery')) setRecoveryMode(true) }, [mode])
+  const title = mode === 'signin' ? 'Welcome back.' : mode === 'signup' ? 'Make room for progress.' : recoveryMode ? 'Choose a new password.' : 'Reset your password.'
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError(''); setMessage('')
     try {
       if (mode === 'signin') await signIn(email, password)
       else if (mode === 'signup') { await signUp(email, password, name); setMessage('Your account request is in. Check your inbox if email confirmation is enabled.') }
+      else if (recoveryMode) { await updatePassword(newPassword); setMessage('Your password has been updated. You can continue using Fitstead.') }
       else { await resetPassword(email); setMessage('If an account exists for that address, a reset link is on its way.') }
     } catch (err) { setError(err instanceof Error ? err.message : 'Something went wrong. Try again.') }
     finally { setBusy(false) }
   }
   if (user && mode !== 'reset') return <div className="auth-page"><div className="auth-card"><h1>You are already signed in.</h1><Link className="button button-dark" to="/app">Open Fitstead</Link></div></div>
-  return <div className="auth-page"><Link className="wordmark" to="/"><span className="brand-mark"><Activity size={17}/></span>fitstead<span>.</span></Link><div className="auth-card"><span className="eyebrow">YOUR TRAINING SPACE</span><h1>{title}</h1><p>{mode === 'signin' ? 'Sign in to pick up where you left off.' : mode === 'signup' ? 'Create an account to build a routine around your life.' : 'Enter your email and we will send a reset link.'}</p>
+  return <div className="auth-page"><Link className="wordmark" to="/"><span className="brand-mark"><Activity size={17}/></span>fitstead<span>.</span></Link><div className="auth-card"><span className="eyebrow">YOUR TRAINING SPACE</span><h1>{title}</h1><p>{mode === 'signin' ? 'Sign in to pick up where you left off.' : mode === 'signup' ? 'Create an account to build a routine around your life.' : recoveryMode ? 'Choose a new password for your Fitstead account.' : 'Enter your email and we will send a reset link.'}</p>
     {!configured && <div className="notice">Authentication is not connected yet. Add the Supabase project URL and publishable key to enable accounts.</div>}
-    <form onSubmit={submit}>{mode === 'signup' && <label>Your name<input value={name} onChange={e=>setName(e.target.value)} required autoComplete="name"/></label>}<label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email"/></label>{mode !== 'reset' && <label>Password<input type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}/><small>Use at least 8 characters.</small></label>}{error && <div className="form-error">{error}</div>}{message && <div className="form-success">{message}</div>}<button className="button button-dark full-width" disabled={busy || !configured}>{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Send reset link'} <ArrowRight size={15}/></button></form>
+    <form onSubmit={submit}>{mode === 'signup' && <label>Your name<input value={name} onChange={e=>setName(e.target.value)} required autoComplete="name"/></label>}{!(mode === 'reset' && recoveryMode) && <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email"/></label>}{mode !== 'reset' && <label>Password<input type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} required autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}/><small>Use at least 8 characters.</small></label>}{mode === 'reset' && recoveryMode && <label>New password<input type="password" minLength={8} value={newPassword} onChange={e=>setNewPassword(e.target.value)} required autoComplete="new-password"/><small>Use at least 8 characters.</small></label>}{error && <div className="form-error">{error}</div>}{message && <div className="form-success">{message}</div>}<button className="button button-dark full-width" disabled={busy || !configured}>{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : recoveryMode ? 'Update password' : 'Send reset link'} <ArrowRight size={15}/></button></form>
     {mode === 'signin' ? <p className="auth-switch"><Link to="/reset-password">Forgot password?</Link> · New to Fitstead? <Link to="/sign-up">Create an account</Link></p> : mode === 'signup' ? <p className="auth-switch">Already have an account? <Link to="/sign-in">Sign in</Link></p> : <p className="auth-switch"><Link to="/sign-in">Back to sign in</Link></p>}
   </div><p className="auth-legal">By continuing, you agree to our <Link to="/terms">Terms</Link> and <Link to="/privacy">Privacy Policy</Link>.</p></div>
 }
