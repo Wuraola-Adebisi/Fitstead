@@ -52,7 +52,7 @@ export function ProgressInsights({ userId, workouts }: Props) {
       <div className="weekly-chart" role="img" aria-label={weekly.map((week) => week.label + ': ' + week.sessions + ' sessions').join(', ')}>
         {weekly.map((week) => <div className="weekly-column" key={week.key}><div className="weekly-track"><span style={{ height: (week.sessions / maxSessions * 100) + '%' }} /></div><b>{week.sessions}</b><small>{week.label}</small></div>)}
       </div>
-      <p className="analytics-footnote">A completed session is counted in the week it was finished. Planned workouts are not included.</p>
+      <p className="analytics-footnote">A completed session is counted in the week it was finished. Planned workouts are not included.</p>{weekly.every(week=>week.sessions===0)&&<div className="analytics-empty"><Activity size={20}/><div><b>Your consistency timeline starts with your first completed session.</b><p>Schedule a workout, record the sets you complete, and this chart will begin showing your weekly activity.</p></div></div>}<p className="analytics-footnote">Training volume uses completed repetitions multiplied by recorded external load. Bodyweight work without a recorded load is not included in the volume total.</p>
       {error && <p className="analytics-error" role="status">{error}</p>}
     </section>
     <section className="workspace-panel">
