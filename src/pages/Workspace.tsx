@@ -74,7 +74,6 @@ export function Workspace() {
   }
   useEffect(()=>{ void refresh() },[user?.id])
   const completed = workouts.filter(w=>w.status==='completed')
-  const totalMinutes = completed.reduce((sum,w)=>sum+Math.round((w.duration_seconds ?? 0)/60),0)
   const today = new Date().toLocaleDateString('en-CA')
   const monday = new Date(); monday.setHours(0,0,0,0); monday.setDate(monday.getDate()-((monday.getDay()+6)%7))
   const completedThisWeek = completed.filter(w=>w.completed_at && new Date(w.completed_at)>=monday).length
@@ -180,7 +179,6 @@ export function Workspace() {
   </div>
 }
 
-function Metric({label,value,note}:{label:string;value:string;note:string}){return <div className="metric-card"><span>{label}</span><b>{value}</b><small>{note}</small></div>}
 function WorkoutRow({workout,onStart,onDelete}:{workout:Workout;onStart?:()=>void;onDelete?:()=>void}){return <div className="workout-row"><div><b>{workout.title}</b><small>{workout.planned_date??(workout.completed_at?new Date(workout.completed_at).toLocaleDateString():'Unscheduled')} · {workout.status}</small></div><span className={'status-pill '+workout.status}>{workout.status}</span>{onStart&&workout.status!=='completed'&&<button onClick={onStart} className="small-action">{workout.status==='in-progress'?'Resume':'Start'}</button>}{onDelete&&<button className="icon-action" onClick={onDelete} aria-label="Delete workout"><Trash2 size={15}/></button>}</div>}
 function Empty({text}:{text:string}){return <div className="empty-message"><CircleHelp size={20}/><p>{text}</p></div>}
 function ArrowIcon(){return <ChevronDown className="card-arrow"/>}
