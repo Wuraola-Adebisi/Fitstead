@@ -18,6 +18,24 @@ export function PublicSite({ page = 'home' }: { page?: 'home' | 'about' | 'featu
   const [menuOpen, setMenuOpen] = useState(false)
   const { user } = useAuth()
   const isHome = page === 'home'
+  useEffect(() => {
+    const pageMeta = {
+      home: { title: 'Fitstead | Train with structure. Progress with purpose.', description: 'Build a training routine around your goals, schedule, and equipment. Plan workouts, log sessions, review progress, and explore Fitstead’s developing AI-assisted training experience.' },
+      about: { title: 'Our approach | Fitstead', description: 'Learn why Fitstead is built around practical routines, flexible training, measurable progress, and a thoughtful approach to AI-assisted fitness support.' },
+      features: { title: 'Training tools | Fitstead', description: 'Explore Fitstead tools for weekly planning, four-week programmes, workout building, session logging, progress summaries, and the developing training assistant.' },
+    }[page]
+    document.title = pageMeta.title
+    const description = document.querySelector('meta[name="description"]')
+    if (description) description.setAttribute('content', pageMeta.description)
+    const ogTitle = document.querySelector('meta[property="og:title"]')
+    if (ogTitle) ogTitle.setAttribute('content', pageMeta.title)
+    const ogDescription = document.querySelector('meta[property="og:description"]')
+    if (ogDescription) ogDescription.setAttribute('content', pageMeta.description)
+    const twitterTitle = document.querySelector('meta[name="twitter:title"]')
+    if (twitterTitle) twitterTitle.setAttribute('content', pageMeta.title)
+    const twitterDescription = document.querySelector('meta[name="twitter:description"]')
+    if (twitterDescription) twitterDescription.setAttribute('content', pageMeta.description)
+  }, [page])
   return <div className="marketing">
     <header className="site-header">
       <Link className="wordmark" to="/"><span className="brand-mark"><Activity size={17}/></span>fitstead<span>.</span></Link>
@@ -128,6 +146,10 @@ export function PublicSite({ page = 'home' }: { page?: 'home' | 'about' | 'featu
           <article><Check/><h3>Session logging</h3><p>Keep a record of completed work, including sets and reps.</p></article>
           <article><ArrowUpRight/><h3>Progress summaries</h3><p>Review training consistency, completed sets, reps, and training volume over time.</p></article>
         </div>
+      </section>
+      <section className="home-ai-section">
+        <div className="home-ai-visual"><img src="https://images.pexels.com/photos/6456300/pexels-photo-6456300.jpeg?auto=compress&cs=tinysrgb&w=1100" alt="Woman preparing for a training session"/></div>
+        <div className="home-ai-copy"><span className="eyebrow">A thoughtful role for AI</span><h2>More context for your training. You stay in control.</h2><p>Fitstead is being developed towards an AI-assisted training companion that can help make workout planning, exercise information, and progress easier to understand. The aim is useful suggestions, not another voice telling you what your body should do.</p><p className="ai-status-note"><strong>Where it stands today:</strong> the assistant interface currently uses deterministic, rules-based responses. Live model-powered AI is not connected yet.</p><Link className="text-link" to="/features">Explore the approach <ArrowRight className="arrow-chip"/></Link></div>
       </section>
       <section className="equipment-section">
         <div><span className="eyebrow">Your space is enough to begin</span><h2>Home setup or gym floor. Start with what you have.</h2><p>Choose your training location and available equipment when setting up your profile. Fitstead helps keep your plans relevant to the space you can actually use.</p><Link className="text-link" to="/features">See the product features <ArrowRight className="arrow-chip"/></Link></div>
