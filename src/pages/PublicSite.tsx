@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, Menu, X, Activity, CalendarDays, ChartNoAxesCombined, Dumbbell, Sparkles, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
@@ -53,7 +54,7 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' | 'reset' }) {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const title = mode === 'signin' ? 'Welcome back.' : mode === 'signup' ? 'Make room for progress.' : 'Reset your password.'
-  async function submit(e: React.FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError(''); setMessage('')
     try {
       if (mode === 'signin') await signIn(email, password)
