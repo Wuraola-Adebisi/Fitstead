@@ -590,3 +590,38 @@ textarea { resize: vertical; width: 100%; }
 .faq-list details p{font-size:12px;line-height:1.8;color:#788373;max-width:700px;margin:13px 0 0}
 @media(max-width:850px){.audience-section{grid-template-columns:1fr;gap:30px}.tools-grid{grid-template-columns:repeat(2,1fr)}.workflow-copy{padding:55px 35px}.equipment-section{padding:65px 7vw;grid-template-columns:1fr;gap:25px}}
 @media(max-width:600px){.audience-section{padding:65px 22px}.workflow-section{grid-template-columns:1fr}.workflow-image{min-height:300px;height:300px}.workflow-copy{padding:48px 24px}.tools-section{padding:65px 20px}.tools-grid{grid-template-columns:1fr 1fr;gap:8px}.tools-grid article{padding:20px 15px;min-height:185px}.equipment-section{padding:60px 24px}.faq-section{padding:65px 22px}.faq-list summary{font-size:12px}}
+
+
+/* Full-length About and Features public pages */
+.story-section,.feature-story{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:0;background:#eef1e8}
+.story-copy,.feature-story-copy{padding:clamp(42px,7vw,92px);align-self:center}
+.story-copy h2,.feature-story-copy h2,.ai-position-section h2,.subpage-cta h2{font:700 clamp(32px,4vw,48px)/1.1 Manrope;letter-spacing:-2px;margin:18px 0}
+.story-copy p,.feature-story-copy p,.ai-position-section p,.subpage-cta p{font-size:13px;line-height:1.9;color:#74806f;max-width:590px}
+.story-section>img,.feature-story-image img{width:100%;height:100%;min-height:470px;object-fit:cover}
+.principles-section,.feature-list-section{padding:90px 7vw}
+.principles-grid,.feature-list-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:32px}
+.principles-grid article{padding:28px 25px;background:#eef1e8;min-height:210px}
+.principles-grid article>span{font:700 11px Manrope;color:#89a266}
+.principles-grid h3,.feature-list-grid h3{font:700 17px Manrope;margin:24px 0 8px}
+.principles-grid p,.feature-list-grid p{font-size:12px;line-height:1.8;color:#788373;margin:0}
+.ai-position-section{padding:88px 9vw;background:#273326;color:#f7f8f3;display:grid;grid-template-columns:1fr 1fr;gap:9%;align-items:start}
+.ai-position-section .eyebrow{color:#c4d9a8}
+.ai-position-section h2{max-width:520px}
+.ai-position-section p{color:#d0d8ca}
+.ai-position-section strong{color:#e4efcf}
+.feature-story{background:#f3f4ef}
+.feature-list-grid{grid-template-columns:repeat(4,1fr)}
+.feature-list-grid article{padding:27px 22px;border:1px solid #e1e6dc;min-height:225px}
+.feature-list-grid article>svg{width:24px;height:24px;color:#819d50}
+.feature-list-grid h3{margin-top:22px;font-size:15px}
+.feature-visual-band{position:relative;min-height:470px;display:grid;grid-template-columns:1fr 1fr;align-items:center;background:#e3e9da;overflow:hidden}
+.feature-visual-band>img{width:100%;height:100%;min-height:470px;object-fit:cover}
+.feature-visual-band>div{padding:55px clamp(28px,6vw,80px)}
+.feature-visual-band h2{font:700 clamp(30px,3.5vw,43px)/1.1 Manrope;letter-spacing:-1.7px;margin:17px 0}
+.feature-visual-band p{font-size:13px;line-height:1.8;color:#6f7c69;margin-bottom:24px}
+.subpage-cta{padding:85px 24px;text-align:center;background:#273326;color:#f7f8f3;border-radius:0 0 34px 34px}
+.subpage-cta .eyebrow{color:#c4d9a8}
+.subpage-cta h2{max-width:700px;margin:18px auto}
+.subpage-cta p{margin:0 auto 25px;color:#cbd4c5}
+@media(max-width:900px){.story-section,.feature-story,.ai-position-section{grid-template-columns:1fr}.story-section>img,.feature-story-image img{min-height:360px;max-height:480px}.feature-list-grid{grid-template-columns:repeat(2,1fr)}.principles-grid{grid-template-columns:1fr 1fr}.ai-position-section{gap:25px}.feature-visual-band{grid-template-columns:1fr}.feature-visual-band>img{min-height:320px;max-height:400px}}
+@media(max-width:600px){.story-copy,.feature-story-copy{padding:55px 24px}.principles-section,.feature-list-section{padding:65px 20px}.principles-grid,.feature-list-grid{grid-template-columns:1fr}.principles-grid article,.feature-list-grid article{min-height:0;padding:23px}.ai-position-section{padding:60px 24px}.feature-visual-band>div{padding:45px 24px}.subpage-cta{padding:65px 24px}}
