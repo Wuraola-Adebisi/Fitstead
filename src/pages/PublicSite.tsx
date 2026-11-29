@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Check, Menu, X, Activity } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Menu, X, Activity, CalendarDays } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 
 const photo = (id: number, width: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`
-const heroImage = photo(3837757, 1400)
-const trainingImage = photo(1552242, 1100)
-const gymImage = photo(2261485, 1100)
-const homeImage = photo(2294361, 600)
+const heroImage = 'https://images.unsplash.com/photo-1546483875-ad9014c88eba?auto=format&fit=crop&w=1400&q=85'
+const trainingImage = 'https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1100&q=85'
+const gymImage = photo(3837757, 1100)
+const homeImage = 'https://images.unsplash.com/photo-1546483875-ad9014c88eba?auto=format&fit=crop&w=600&q=85'
 
 const weekDays = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const activeDays = [0, 2, 4]
@@ -44,8 +44,8 @@ export function PublicSite({ page = 'home' }: { page?: 'home' | 'about' | 'featu
           <div className="hero-visual">
             <svg className="hero-waves" viewBox="0 0 420 300" aria-hidden="true"><path d="M0 70 C70 20 130 110 210 66 S350 20 420 76"/><path d="M0 104 C70 54 130 144 210 100 S350 54 420 110"/><path d="M0 138 C70 88 130 178 210 134 S350 88 420 144"/></svg>
             <div className="hero-arch"><img src={heroImage} alt="Athlete training with free weights in a bright gym"/></div>
-            <img className="bubble b1" src={photo(1552242, 300)} alt="" />
-            <img className="bubble b2" src={photo(2261485, 300)} alt="" />
+            <img className="bubble b1" src={trainingImage} alt="" />
+            <img className="bubble b2" src={homeImage} alt="" />
             <img className="bubble b3" src={homeImage} alt="" />
             <div className="session-card"><b>Week 2, upper body</b><small>6 of 8 sets logged</small><div className="progress-track"><span/></div></div>
           </div>
@@ -106,6 +106,42 @@ export function PublicSite({ page = 'home' }: { page?: 'home' | 'about' | 'featu
         </ol>
       </section>
 
+      <section className="audience-section">
+        <div className="audience-heading"><span className="eyebrow">A place to start, and room to grow</span><h2>Your training can look different. Your system can stay simple.</h2><p>Fitstead is for people building a routine around real schedules, real spaces, and goals that change over time.</p></div>
+        <div className="audience-grid">
+          <article><span>01</span><h3>Getting started</h3><p>Turn good intentions into a practical weekly plan. Start with your experience, goals, and what you have available.</p></article>
+          <article><span>02</span><h3>Finding your rhythm</h3><p>Bring your sessions into one place, keep track of what you complete, and make training easier to return to.</p></article>
+          <article><span>03</span><h3>Building on experience</h3><p>Use your workout history and performance summaries to understand what you have been doing and where to focus next.</p></article>
+        </div>
+      </section>
+      <section className="workflow-section">
+        <div className="workflow-image"><img src="https://images.pexels.com/photos/6456300/pexels-photo-6456300.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Woman stretching before a training session"/></div>
+        <div className="workflow-copy"><span className="eyebrow">A practical training loop</span><h2>Know the plan. Do the session. Learn from it.</h2>
+          <ol><li><b>Set your starting point.</b><span>Add your goals, experience, preferred training location, and available equipment.</span></li><li><b>Shape your week.</b><span>Create workouts and organise sessions around the time you can give them.</span></li><li><b>Record the work.</b><span>Log exercises, sets, reps, and the sessions you complete.</span></li><li><b>Review your progress.</b><span>See your recent training activity and performance totals in one place.</span></li></ol>
+        </div>
+      </section>
+      <section className="tools-section">
+        <div className="section-heading"><span className="eyebrow">Made to be useful, not complicated</span><h2>The essentials, connected.</h2><p>Tools that support the full training cycle without turning your routine into another full-time job.</p></div>
+        <div className="tools-grid">
+          <article><CalendarDays/><h3>Weekly planning</h3><p>Build a schedule that reflects your availability and preferred training days.</p></article>
+          <article><Activity/><h3>Workout builder</h3><p>Choose exercises, set targets, and prepare sessions before you train.</p></article>
+          <article><Check/><h3>Session logging</h3><p>Keep a record of completed work, including sets and reps.</p></article>
+          <article><ArrowUpRight/><h3>Progress summaries</h3><p>Review training consistency, completed sets, reps, and training volume over time.</p></article>
+        </div>
+      </section>
+      <section className="equipment-section">
+        <div><span className="eyebrow">Your space is enough to begin</span><h2>Home setup or gym floor. Start with what you have.</h2><p>Choose your training location and available equipment when setting up your profile. Fitstead helps keep your plans relevant to the space you can actually use.</p><Link className="text-link" to="/features">See the product features <ArrowRight className="arrow-chip"/></Link></div>
+        <div className="equipment-tags"><span>Home workouts</span><span>Full gym</span><span>Free weights</span><span>Bodyweight</span><span>Flexible schedules</span><span>Metric &amp; imperial</span></div>
+      </section>
+      <section className="faq-section">
+        <div className="section-heading"><span className="eyebrow">Good to know</span><h2>Questions, answered.</h2></div>
+        <div className="faq-list">
+          <details><summary>Is Fitstead for beginners?</summary><p>Yes. You can set your experience level and goals during onboarding, then build a routine that matches your starting point.</p></details>
+          <details><summary>Do I need a gym membership?</summary><p>No. Fitstead supports home and gym training. Set your location and available equipment so your plan reflects what you can access.</p></details>
+          <details><summary>Can I track my workouts?</summary><p>Yes. You can record sessions, exercises, sets, and reps, then review your workout history and progress summaries.</p></details>
+          <details><summary>Does Fitstead provide medical or professional coaching advice?</summary><p>No. Fitstead provides fitness planning and tracking tools. Its guidance is informational and does not replace a qualified coach or healthcare professional.</p></details>
+        </div>
+      </section>
       <section className="closing">
         <div className="closing-cta"><span className="eyebrow">The next session is yours</span><h2>Train with structure.<br/><em>Progress with purpose.</em></h2><Link className="button button-lime" to="/sign-up">Create your free account <ArrowRight className="arrow-chip"/></Link></div>
       </section>
