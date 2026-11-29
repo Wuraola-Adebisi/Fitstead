@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Activity, BarChart3, Clock3, Dumbbell } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { buildWeeklyActivity, summarizePerformance } from '../lib/progress'
 import type { CompletedWorkout, SetPerformance } from '../lib/progress'
 
-type Props = { userId: string; workouts: CompletedWorkout[] }
+type ProgressWorkout = CompletedWorkout & { id: string; title: string }
+type Props = { userId: string; workouts: ProgressWorkout[] }
 type PerformanceRow = SetPerformance
 
 export function ProgressInsights({ userId, workouts }: Props) {
@@ -55,11 +57,11 @@ export function ProgressInsights({ userId, workouts }: Props) {
     </section>
     <section className="workspace-panel">
       <span className="eyebrow">TRAINING HISTORY</span><h2>Recent completed sessions</h2>
-      {completedSessions ? workouts.filter((workout) => workout.status === 'completed').slice(0, 12).map((workout, index) => <div className="workout-row" key={(workout as {id?:string}).id ?? index}><div><b>{(workout as {title?:string}).title ?? 'Workout'}</b><small>{workout.completed_at ? new Date(workout.completed_at).toLocaleDateString() : 'Completion date unavailable'}</small></div><span className="status-pill completed">completed</span></div>) : <div className="empty-message"><Activity size={20}/><p>Complete and log workouts to build your training history. Your weekly consistency and performance totals will update as you go.</p></div>}
+      {completedSessions ? workouts.filter((workout) => workout.status === 'completed').slice(0, 12).map((workout) => <div className="workout-row" key={workout.id}><div><b>{workout.title}</b><small>{workout.completed_at ? new Date(workout.completed_at).toLocaleDateString() : 'Completion date unavailable'}</small></div><span className="status-pill completed">completed</span></div>) : <div className="empty-message"><Activity size={20}/><p>Complete and log workouts to build your training history. Your weekly consistency and performance totals will update as you go.</p></div>}
     </section>
   </>
 }
 
-function Metric({ label, value, note, icon }: { label: string; value: string; note: string; icon: React.ReactNode }) {
+function Metric({ label, value, note, icon }: { label: string; value: string; note: string; icon: ReactNode }) {
   return <div className="metric-card"><div className="metric-label">{icon}<span>{label}</span></div><b>{value}</b><small>{note}</small></div>
 }
