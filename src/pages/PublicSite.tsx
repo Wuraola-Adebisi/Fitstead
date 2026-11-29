@@ -25,6 +25,8 @@ export function PublicSite({ page = 'home' }: { page?: 'home' | 'about' | 'featu
       features: { title: 'Training tools | Fitstead', description: 'Explore Fitstead tools for weekly planning, four-week programmes, workout building, session logging, progress summaries, and the developing training assistant.' },
     }[page]
     document.title = pageMeta.title
+    const robots = document.querySelector('meta[name="robots"]')
+    if (robots) robots.setAttribute('content', 'index,follow')
     const description = document.querySelector('meta[name="description"]')
     if (description) description.setAttribute('content', pageMeta.description)
     const canonicalUrl = `https://www.fitsteadspace.com${page === 'home' ? '/' : `/${page}`}`
