@@ -7,13 +7,13 @@ Fitstead is a global, web-first fitness workspace for planning training, buildin
 ## Product scope
 
 - Public marketing site with product-specific metadata and legal pages.
-- Supabase email/password authentication and session handling.
+- Supabase email/password authentication, session handling, and first-run fitness onboarding.
 - Editable fitness profile and onboarding baseline.
 - Exercise catalogue with search, location filters, and exercise detail views.
 - Workout builder, scheduling, execution, set logging, and workout history.
 - Four-week programme scaffolding and training schedule.
 - Progress summaries based on completed sessions.
-- Contextual deterministic mock training assistant (no live model calls).
+- Contextual deterministic mock training assistant behind a replaceable provider interface (no live model calls).
 - Responsive layouts and PWA manifest.
 
 ## Stack
