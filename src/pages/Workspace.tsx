@@ -131,14 +131,19 @@ export function Workspace() {
   }
   async function startWorkout(workout:Workout) {
     if(!supabase)return
-    const {error:e}=await supabase.from('workouts').update({status:'in-progress',started_at:new Date().toISOString()}).eq('id',workout.id)
+    const {error:e}=await supabase.from('workouts').update({status:'in-progress',started_at:workout.started_at??new Date().toISOString()}).eq('id',workout.id)
     if(e){setError(e.message);return}
-    const {data:items}=await supabase.from('workout_exercises').select('id,exercise_name_snapshot,prescribed_sets').eq('workout_id',workout.id).order('position')
+    const {data:items,error:itemError}=await supabase.from('workout_exercises').select('id,exercise_name_snapshot,prescribed_sets').eq('workout_id',workout.id).order('position')
+    if(itemError){setError(itemError.message);return}
+    const itemIds=(items??[]).map(item=>item.id)
+    const {data:savedSets,error:setError}=itemIds.length?await supabase.from('exercise_sets').select('workout_exercise_id,set_number,reps,weight_kg,completed').in('workout_exercise_id',itemIds):{data:[],error:null}
+    if(setError){setError(setError.message);return}
+    const savedByKey=new Map((savedSets??[]).map(row=>[row.workout_exercise_id+'-'+row.set_number,row]))
     const initial:Record<string,{reps:string;weight:string;done:boolean}>={}
     const names:Record<string,string>={}
-    for(const item of items??[]){for(let i=1;i<=Math.max(1,item.prescribed_sets??3);i++){const key=item.id+'-'+i;initial[key]={reps:'10',weight:'',done:false};names[key]=item.exercise_name_snapshot}}
+    for(const item of items??[]){for(let i=1;i<=Math.max(1,item.prescribed_sets??3);i++){const key=item.id+'-'+i;const saved=savedByKey.get(key);initial[key]={reps:String(saved?.reps??10),weight:saved?.weight_kg==null?'':String(saved.weight_kg),done:Boolean(saved?.completed)};names[key]=item.exercise_name_snapshot}}
     setExerciseNames(names)
-    setSetLogs(initial);setActiveWorkout(workout);await refresh()
+    setSetLogs(initial);setNotes(workout.notes??'');setDuration(String(Math.max(1,Math.round((workout.duration_seconds??0)/60))||profile.session_minutes));setActiveWorkout(workout);await refresh()
   }
   async function finishWorkout() {
     if(!supabase||!activeWorkout)return
