@@ -214,7 +214,11 @@ export function AuthPage({ mode }: { mode: 'signin' | 'signup' | 'reset' }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
-  useEffect(() => { if (mode === 'reset' && window.location.hash.includes('type=recovery')) setRecoveryMode(true) }, [mode])
+  useEffect(() => {
+    const robots = document.querySelector('meta[name="robots"]')
+    if (robots) robots.setAttribute('content', 'noindex,nofollow')
+    if (mode === 'reset' && window.location.hash.includes('type=recovery')) setRecoveryMode(true)
+  }, [mode])
   const title = mode === 'signin' ? 'Welcome back.' : mode === 'signup' ? 'Make room for progress.' : recoveryMode ? 'Choose a new password.' : 'Reset your password.'
   async function submit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError(''); setMessage('')
